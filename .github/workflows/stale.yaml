@@ -20,7 +20,7 @@ on:
 permissions:
   contents: read
 jobs:
-  image:
+  check:
     permissions:
       issues: write
       pull-requests: write
