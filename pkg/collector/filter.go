@@ -15,6 +15,7 @@
 package collector
 
 import (
+	"fmt"
 	"net"
 	"strconv"
 
@@ -55,15 +56,12 @@ func getL2LFilterFn(rule *public.FlowMatchRule) (FilterFn, error) {
 
 func getIsFilterFn(rule *public.FlowMatchRule) (FilterFn, error) {
 	ip := net.ParseIP(*rule.Is)
+	if ip == nil {
+		return nil, fmt.Errorf("invalid IP address in filter rule: %q", *rule.Is)
+	}
 	return func(flow *public.Flow) bool {
 		v := flow.AsIp(rule.Match)
-		if v == nil && ip == nil {
-			return true
-		}
-		if v == nil || ip == nil {
-			return false
-		}
-		return ip.Equal(v)
+		return v != nil && ip.Equal(v)
 	}, nil
 }
 
@@ -91,5 +89,5 @@ func getFilterFn(rule *public.FlowMatchRule) (FilterFn, error) {
 	if rule.IsUint32 != nil {
 		return getIsUint32FilterFn(rule)
 	}
-	return nil, nil
+	return nil, fmt.Errorf("filter rule has no matcher: %+v", *rule)
 }

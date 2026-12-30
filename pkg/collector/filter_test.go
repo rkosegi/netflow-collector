@@ -50,3 +50,24 @@ func TestIsFn(t *testing.T) {
 	assert.True(t, fn(flow1))
 	assert.False(t, fn(flow2))
 }
+
+func TestIsFnInvalidIP(t *testing.T) {
+	ip := "not-an-ip"
+	fn, err := getFilterFn(&public.FlowMatchRule{
+		Match: "source_ip",
+		Is:    &ip,
+	})
+	assert.Error(t, err)
+	assert.Nil(t, fn)
+}
+
+func TestFilterFnNoMatcher(t *testing.T) {
+	fn, err := getFilterFn(&public.FlowMatchRule{Match: "source_ip"})
+	assert.Error(t, err)
+	assert.Nil(t, fn)
+
+	local := false
+	fn, err = getFilterFn(&public.FlowMatchRule{Local2Local: &local})
+	assert.Error(t, err)
+	assert.Nil(t, fn)
+}
