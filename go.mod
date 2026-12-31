@@ -14,7 +14,7 @@
 
 module github.com/rkosegi/ipfix-collector
 
-go 1.26.0
+go 1.27
 
 require (
 	github.com/alecthomas/kingpin/v2 v2.4.0
